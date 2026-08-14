@@ -1,0 +1,920 @@
+{
+  "platform": "VDG (Video Diffusion Governance)",
+  "primary_model": "LTX-2.3",
+  "scenario_count": 6,
+  "pure_simulation": true,
+  "scenarios": [
+    {
+      "label": "H100 + LTX-2.3 + 720p",
+      "device": "H100",
+      "device_name": "H100",
+      "model": "LTX_2_3",
+      "scenario": "ltx_t2v_720p_129f",
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 129,
+      "focus": "720p high-res datacenter",
+      "baseline": {
+        "latency_s": 14.5633,
+        "energy_j": 7900.58,
+        "peak_memory_gb": 8.8391,
+        "quality": 84.0,
+        "throughput_tokens_s": 996.48,
+        "pareto": "efficient",
+        "tokens": 14512,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": []
+      },
+      "final": {
+        "latency_s": 4.7351,
+        "energy_j": 2568.81,
+        "peak_memory_gb": 8.8391,
+        "quality": 83.0,
+        "throughput_tokens_s": 3064.75,
+        "pareto": "efficient",
+        "tokens": 14512,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": []
+      },
+      "top_combo": "step_distill:8step",
+      "speedup": 3.076,
+      "feasible": true,
+      "violations": [],
+      "repair_recommendations": [],
+      "decisions": [
+        {
+          "skill": "step_distill",
+          "config": {
+            "steps": 8,
+            "baseline_steps": 30
+          },
+          "speedup": 3.75,
+          "memory_ratio": 1.0,
+          "quality_delta": -1.0,
+          "energy_ratio": 1.0,
+          "rationale": "Selected in top combo 'step_distill:8step' (Pareto rank 0, feasible): latency 4.74s, energy 2569J, quality 83.00."
+        }
+      ],
+      "alternatives_count": 14,
+      "alternatives_top5": [
+        {
+          "combo": "step_distill:8step",
+          "latency_s": 4.7351,
+          "energy_j": 2568.81,
+          "quality": 83.0,
+          "peak_memory_gb": 8.8391,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "teacache:thr0.2",
+          "latency_s": 5.1464,
+          "energy_j": 2791.91,
+          "quality": 83.2325,
+          "peak_memory_gb": 8.8391,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "teacache:thr0.1",
+          "latency_s": 7.4507,
+          "energy_j": 4042.03,
+          "quality": 83.6975,
+          "peak_memory_gb": 8.8391,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "baseline",
+          "latency_s": 14.5633,
+          "energy_j": 7900.58,
+          "quality": 84.0,
+          "peak_memory_gb": 8.8391,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "teacache+step_distill",
+          "latency_s": 1.344,
+          "energy_j": 729.12,
+          "quality": 80.6975,
+          "peak_memory_gb": 8.8391,
+          "pareto": "feasible_lowq",
+          "feasible": false,
+          "estimate_only": false
+        }
+      ],
+      "rule_notes": [],
+      "patch_instructions_count": 0,
+      "probe_summary": "[SIMULATED] cuda/bf16: 1/4 sensitive ops divergent (adln_modulate=divergence). Suggested repair: adaln_fp32.",
+      "focus_result": null
+    },
+    {
+      "label": "RTX 5090 + LTX-2.3 + NVFP4",
+      "device": "RTX5090",
+      "device_name": "RTX5090",
+      "model": "LTX_2_3",
+      "scenario": "ltx_t2v_480p_81f",
+      "resolution": [
+        854,
+        480
+      ],
+      "frames": 81,
+      "focus": "NVFP4 (Blackwell FP4)",
+      "baseline": {
+        "latency_s": 8.8736,
+        "energy_j": 3948.76,
+        "peak_memory_gb": 5.2405,
+        "quality": 84.0,
+        "throughput_tokens_s": 456.75,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": []
+      },
+      "final": {
+        "latency_s": 1.9516,
+        "energy_j": 828.5,
+        "peak_memory_gb": 5.2405,
+        "quality": 86.0975,
+        "throughput_tokens_s": 2076.8,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": []
+      },
+      "top_combo": "teacache+sage_attention",
+      "speedup": 4.547,
+      "feasible": true,
+      "violations": [],
+      "repair_recommendations": [
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate for RTX 5090 @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        }
+      ],
+      "decisions": [
+        {
+          "skill": "teacache",
+          "config": {
+            "threshold": 0.1
+          },
+          "speedup": 2.2,
+          "memory_ratio": 1.0,
+          "quality_delta": -0.3025,
+          "energy_ratio": 1.0,
+          "rationale": "Selected in top combo 'teacache+sage_attention' (Pareto rank 0, feasible): latency 1.78s, energy 715J, quality 83.60."
+        },
+        {
+          "skill": "sage_attention",
+          "config": {
+            "version": "v2"
+          },
+          "speedup": 3.0,
+          "memory_ratio": 1.0,
+          "quality_delta": -0.1,
+          "energy_ratio": 0.9,
+          "rationale": "Selected in top combo 'teacache+sage_attention' (Pareto rank 0, feasible): latency 1.78s, energy 715J, quality 83.60."
+        },
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate for RTX 5090 @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        }
+      ],
+      "alternatives_count": 41,
+      "alternatives_top5": [
+        {
+          "combo": "teacache+sage_attention",
+          "latency_s": 1.7844,
+          "energy_j": 714.65,
+          "quality": 83.5975,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "sage_attention:v3",
+          "latency_s": 2.1471,
+          "energy_j": 668.83,
+          "quality": 82.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "sage_attention+compile_graph",
+          "latency_s": 2.471,
+          "energy_j": 989.63,
+          "quality": 83.9,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "compile_graph:torch_compile",
+          "latency_s": 6.2867,
+          "energy_j": 2797.59,
+          "quality": 84.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "step_distill+teacache+sage_attention",
+          "latency_s": 0.3112,
+          "energy_j": 124.64,
+          "quality": 80.4975,
+          "peak_memory_gb": 5.2405,
+          "pareto": "feasible_lowq",
+          "feasible": false,
+          "estimate_only": false
+        }
+      ],
+      "rule_notes": [],
+      "patch_instructions_count": 1,
+      "probe_summary": "[SIMULATED] cuda/bf16: 1/4 sensitive ops divergent (adln_modulate=divergence). Suggested repair: adaln_fp32.",
+      "focus_result": {
+        "latency_s": 3.144,
+        "energy_j": 979.36,
+        "peak_memory_gb": 0.6551,
+        "quality": 78.0,
+        "throughput_tokens_s": 1289.11,
+        "pareto": "feasible_lowq",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "nvfp4",
+        "attention_backend": "flash",
+        "warnings": [],
+        "skill": "quantization",
+        "applicable": true
+      }
+    },
+    {
+      "label": "RTX 4090 + distill + LTX-2.3 + 480p",
+      "device": "RTX4090",
+      "device_name": "RTX4090",
+      "model": "LTX_2_3",
+      "scenario": "ltx_t2v_480p_81f",
+      "resolution": [
+        854,
+        480
+      ],
+      "frames": 81,
+      "focus": "step distillation (4-step)",
+      "baseline": {
+        "latency_s": 11.269,
+        "energy_j": 3930.06,
+        "peak_memory_gb": 5.2405,
+        "quality": 84.0,
+        "throughput_tokens_s": 359.66,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": []
+      },
+      "final": {
+        "latency_s": 2.4784,
+        "energy_j": 824.57,
+        "peak_memory_gb": 5.2405,
+        "quality": 86.0975,
+        "throughput_tokens_s": 1635.35,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": []
+      },
+      "top_combo": "teacache+sage_attention",
+      "speedup": 4.547,
+      "feasible": true,
+      "violations": [],
+      "repair_recommendations": [
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate for RTX 4090 @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        }
+      ],
+      "decisions": [
+        {
+          "skill": "teacache",
+          "config": {
+            "threshold": 0.1
+          },
+          "speedup": 2.2,
+          "memory_ratio": 1.0,
+          "quality_delta": -0.3025,
+          "energy_ratio": 1.0,
+          "rationale": "Selected in top combo 'teacache+sage_attention' (Pareto rank 0, feasible): latency 2.27s, energy 711J, quality 83.60."
+        },
+        {
+          "skill": "sage_attention",
+          "config": {
+            "version": "v2"
+          },
+          "speedup": 3.0,
+          "memory_ratio": 1.0,
+          "quality_delta": -0.1,
+          "energy_ratio": 0.9,
+          "rationale": "Selected in top combo 'teacache+sage_attention' (Pareto rank 0, feasible): latency 2.27s, energy 711J, quality 83.60."
+        },
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate for RTX 4090 @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        }
+      ],
+      "alternatives_count": 39,
+      "alternatives_top5": [
+        {
+          "combo": "teacache+sage_attention",
+          "latency_s": 2.2661,
+          "energy_j": 711.26,
+          "quality": 83.5975,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "sage_attention+compile_graph",
+          "latency_s": 3.138,
+          "energy_j": 984.94,
+          "quality": 83.9,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "compile_graph:torch_compile",
+          "latency_s": 7.9838,
+          "energy_j": 2784.33,
+          "quality": 84.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "step_distill+teacache+sage_attention",
+          "latency_s": 0.3952,
+          "energy_j": 124.05,
+          "quality": 80.4975,
+          "peak_memory_gb": 5.2405,
+          "pareto": "feasible_lowq",
+          "feasible": false,
+          "estimate_only": false
+        },
+        {
+          "combo": "sage_attention+step_distill",
+          "latency_s": 0.799,
+          "energy_j": 250.78,
+          "quality": 80.9,
+          "peak_memory_gb": 5.2405,
+          "pareto": "feasible_lowq",
+          "feasible": false,
+          "estimate_only": false
+        }
+      ],
+      "rule_notes": [],
+      "patch_instructions_count": 1,
+      "probe_summary": "[SIMULATED] cuda/bf16: 1/4 sensitive ops divergent (adln_modulate=divergence). Suggested repair: adaln_fp32.",
+      "focus_result": {
+        "latency_s": 2.0327,
+        "energy_j": 708.92,
+        "peak_memory_gb": 5.2405,
+        "quality": 81.0,
+        "throughput_tokens_s": 1993.86,
+        "pareto": "feasible_lowq",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": [],
+        "skill": "step_distill",
+        "applicable": true
+      }
+    },
+    {
+      "label": "M4 Max + LTX-2.3 + 480p",
+      "device": "M4_Max",
+      "device_name": "M4_Max",
+      "model": "LTX_2_3",
+      "scenario": "ltx_t2v_480p_81f",
+      "resolution": [
+        854,
+        480
+      ],
+      "frames": 81,
+      "focus": "Apple Silicon (repair)",
+      "baseline": {
+        "latency_s": 68.8528,
+        "energy_j": 24959.13,
+        "peak_memory_gb": 5.2405,
+        "quality": 84.0,
+        "throughput_tokens_s": 58.86,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "mlx_sdpa",
+        "warnings": []
+      },
+      "final": {
+        "latency_s": 28.5653,
+        "energy_j": 11525.02,
+        "peak_memory_gb": 5.2405,
+        "quality": 87.7325,
+        "throughput_tokens_s": 141.89,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "mlx_sdpa",
+        "warnings": []
+      },
+      "top_combo": "teacache:thr0.2",
+      "speedup": 2.41,
+      "feasible": true,
+      "violations": [],
+      "repair_recommendations": [
+        {
+          "skill": "gelu_fp32",
+          "config": {
+            "approximate": "tanh"
+          },
+          "speedup": 0.92,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.0,
+          "energy_ratio": 1.05,
+          "rationale": "NumericalProbe reported divergence on adln_modulate, gelu_tanh for M4 Max @ bf16 (simulated). Apply gelu_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        },
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate, gelu_tanh for M4 Max @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        }
+      ],
+      "decisions": [
+        {
+          "skill": "teacache",
+          "config": {
+            "threshold": 0.2
+          },
+          "speedup": 3.4,
+          "memory_ratio": 1.0,
+          "quality_delta": -0.7675,
+          "energy_ratio": 1.0,
+          "rationale": "Selected in top combo 'teacache:thr0.2' (Pareto rank 0, feasible): latency 24.33s, energy 8820J, quality 83.23."
+        },
+        {
+          "skill": "gelu_fp32",
+          "config": {
+            "approximate": "tanh"
+          },
+          "speedup": 0.92,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.0,
+          "energy_ratio": 1.05,
+          "rationale": "NumericalProbe reported divergence on adln_modulate, gelu_tanh for M4 Max @ bf16 (simulated). Apply gelu_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        },
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate, gelu_tanh for M4 Max @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        }
+      ],
+      "alternatives_count": 20,
+      "alternatives_top5": [
+        {
+          "combo": "teacache:thr0.2",
+          "latency_s": 24.3312,
+          "energy_j": 8820.08,
+          "quality": 83.2325,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "teacache:thr0.1",
+          "latency_s": 35.2259,
+          "energy_j": 12769.39,
+          "quality": 83.6975,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "step_distill:8step",
+          "latency_s": 22.3869,
+          "energy_j": 8115.27,
+          "quality": 83.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "baseline",
+          "latency_s": 68.8528,
+          "energy_j": 24959.13,
+          "quality": 84.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "quantization:int8",
+          "latency_s": 68.8528,
+          "energy_j": 24959.13,
+          "quality": 84.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        }
+      ],
+      "rule_notes": [
+        "R1: Apple Silicon has no fused attention kernels (FlashAttention/SageAttention are CUDA+Triton only); disabled sage_attention, sliding_tile_attention. Prefer teacache (device-agnostic output caching) for attention-side gains; use MLX mx.fast SDPA for the fused path."
+      ],
+      "patch_instructions_count": 2,
+      "probe_summary": "[SIMULATED] mps/bf16: 2/4 sensitive ops divergent (gelu_tanh=nan, adln_modulate=divergence). Suggested repair: gelu_fp32, adaln_fp32.",
+      "focus_result": null
+    },
+    {
+      "label": "Jetson Thor + LTX-2.3 distill",
+      "device": "Jetson_Thor_T5000",
+      "device_name": "Jetson_Thor_T5000",
+      "model": "LTX_2_3",
+      "scenario": "ltx_t2v_480p_81f",
+      "resolution": [
+        854,
+        480
+      ],
+      "frames": 81,
+      "focus": "edge distillation",
+      "baseline": {
+        "latency_s": 14.396,
+        "energy_j": 1439.6,
+        "peak_memory_gb": 5.2405,
+        "quality": 84.0,
+        "throughput_tokens_s": 281.54,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": []
+      },
+      "final": {
+        "latency_s": 5.1193,
+        "energy_j": 542.64,
+        "peak_memory_gb": 5.2405,
+        "quality": 85.5,
+        "throughput_tokens_s": 791.71,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": []
+      },
+      "top_combo": "step_distill:8step",
+      "speedup": 2.812,
+      "feasible": true,
+      "violations": [],
+      "repair_recommendations": [
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate for Jetson AGX Thor T5000 @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        }
+      ],
+      "decisions": [
+        {
+          "skill": "step_distill",
+          "config": {
+            "steps": 8,
+            "baseline_steps": 30
+          },
+          "speedup": 3.75,
+          "memory_ratio": 1.0,
+          "quality_delta": -1.0,
+          "energy_ratio": 1.0,
+          "rationale": "Selected in top combo 'step_distill:8step' (Pareto rank 0, feasible): latency 4.68s, energy 468J, quality 83.00."
+        },
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate for Jetson AGX Thor T5000 @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        }
+      ],
+      "alternatives_count": 28,
+      "alternatives_top5": [
+        {
+          "combo": "step_distill:8step",
+          "latency_s": 4.6807,
+          "energy_j": 468.07,
+          "quality": 83.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "teacache:thr0.2",
+          "latency_s": 5.0873,
+          "energy_j": 508.73,
+          "quality": 83.2325,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "teacache+compile_graph",
+          "latency_s": 5.218,
+          "energy_j": 521.8,
+          "quality": 83.6975,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "compile_graph:torch_compile",
+          "latency_s": 10.1992,
+          "energy_j": 1019.92,
+          "quality": 84.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "quantization+compile_graph",
+          "latency_s": 10.1992,
+          "energy_j": 1019.92,
+          "quality": 84.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        }
+      ],
+      "rule_notes": [],
+      "patch_instructions_count": 1,
+      "probe_summary": "[SIMULATED] Jetson AGX Thor T5000/bf16: 1/4 sensitive ops divergent (adln_modulate=divergence). Suggested repair: adaln_fp32.",
+      "focus_result": {
+        "latency_s": 2.5968,
+        "energy_j": 259.68,
+        "peak_memory_gb": 5.2405,
+        "quality": 81.0,
+        "throughput_tokens_s": 1560.76,
+        "pareto": "feasible_lowq",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "flash",
+        "warnings": [],
+        "skill": "step_distill",
+        "applicable": true
+      }
+    },
+    {
+      "label": "Ascend 910B + LTX-2.3 + INT8",
+      "device": "Ascend_910B",
+      "device_name": "Ascend_910B",
+      "model": "LTX_2_3",
+      "scenario": "ltx_t2v_480p_81f",
+      "resolution": [
+        854,
+        480
+      ],
+      "frames": 81,
+      "focus": "INT8 (edge NPU)",
+      "baseline": {
+        "latency_s": 11.6192,
+        "energy_j": 2788.62,
+        "peak_memory_gb": 5.2405,
+        "quality": 84.0,
+        "throughput_tokens_s": 348.82,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "vendor_attn",
+        "warnings": []
+      },
+      "final": {
+        "latency_s": 4.1319,
+        "energy_j": 1051.14,
+        "peak_memory_gb": 5.2405,
+        "quality": 85.5,
+        "throughput_tokens_s": 980.92,
+        "pareto": "efficient",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "bf16",
+        "attention_backend": "vendor_attn",
+        "warnings": []
+      },
+      "top_combo": "step_distill:8step",
+      "speedup": 2.812,
+      "feasible": true,
+      "violations": [],
+      "repair_recommendations": [
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate for Ascend 910B @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        },
+        {
+          "skill": "boundary_block_bf16",
+          "config": {
+            "first_blocks": 2,
+            "last_blocks": 3,
+            "precision": "bf16"
+          },
+          "speedup": 1.0,
+          "memory_ratio": 1.0,
+          "quality_delta": 0.0,
+          "energy_ratio": 1.0,
+          "rationale": "R4: int8-only device (Ascend 910B) deploying fp8-trained weights (LTX-2.3) risks divergence on the boundary blocks from the fp8->int8 format mismatch. Add boundary-block bf16 protection (first 2 + last 3 blocks) per the HiFloat8 recipe."
+        }
+      ],
+      "decisions": [
+        {
+          "skill": "step_distill",
+          "config": {
+            "steps": 8,
+            "baseline_steps": 30
+          },
+          "speedup": 3.75,
+          "memory_ratio": 1.0,
+          "quality_delta": -1.0,
+          "energy_ratio": 1.0,
+          "rationale": "Selected in top combo 'step_distill:8step' (Pareto rank 0, feasible): latency 3.78s, energy 907J, quality 83.00."
+        },
+        {
+          "skill": "adaln_fp32",
+          "config": {},
+          "speedup": 0.9,
+          "memory_ratio": 1.0,
+          "quality_delta": 2.5,
+          "energy_ratio": 1.06,
+          "rationale": "NumericalProbe reported divergence on adln_modulate for Ascend 910B @ bf16 (simulated). Apply adaln_fp32 to force fp32 intermediate computation for the sensitive op (PREC_GUARD_OPS template, robustness report section 7)."
+        },
+        {
+          "skill": "boundary_block_bf16",
+          "config": {
+            "first_blocks": 2,
+            "last_blocks": 3,
+            "precision": "bf16"
+          },
+          "speedup": 1.0,
+          "memory_ratio": 1.0,
+          "quality_delta": 0.0,
+          "energy_ratio": 1.0,
+          "rationale": "R4: int8-only device (Ascend 910B) deploying fp8-trained weights (LTX-2.3) risks divergence on the boundary blocks from the fp8->int8 format mismatch. Add boundary-block bf16 protection (first 2 + last 3 blocks) per the HiFloat8 recipe."
+        }
+      ],
+      "alternatives_count": 27,
+      "alternatives_top5": [
+        {
+          "combo": "step_distill:8step",
+          "latency_s": 3.7779,
+          "energy_j": 906.7,
+          "quality": 83.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "teacache:thr0.2",
+          "latency_s": 4.106,
+          "energy_j": 985.44,
+          "quality": 83.2325,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "teacache+compile_graph",
+          "latency_s": 4.2115,
+          "energy_j": 1010.77,
+          "quality": 83.6975,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "compile_graph:torch_compile",
+          "latency_s": 8.2319,
+          "energy_j": 1975.66,
+          "quality": 84.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        },
+        {
+          "combo": "quantization+compile_graph",
+          "latency_s": 8.2319,
+          "energy_j": 1975.66,
+          "quality": 84.0,
+          "peak_memory_gb": 5.2405,
+          "pareto": "efficient",
+          "feasible": true,
+          "estimate_only": false
+        }
+      ],
+      "rule_notes": [
+        "R4: int8-only device with fp8/int8 quant path; recommend boundary_block_bf16 (first 2 + last 3 blocks)."
+      ],
+      "patch_instructions_count": 2,
+      "probe_summary": "[SIMULATED] Ascend 910B/bf16: 1/4 sensitive ops divergent (adln_modulate=divergence). Suggested repair: adaln_fp32.",
+      "focus_result": {
+        "latency_s": 6.0225,
+        "energy_j": 1228.6,
+        "peak_memory_gb": 1.3101,
+        "quality": 80.5,
+        "throughput_tokens_s": 672.97,
+        "pareto": "feasible_lowq",
+        "tokens": 4053,
+        "steps": 30,
+        "precision": "int8",
+        "attention_backend": "vendor_attn",
+        "warnings": [],
+        "skill": "quantization",
+        "applicable": true
+      }
+    }
+  ]
+}
